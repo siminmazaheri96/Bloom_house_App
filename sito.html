@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
+  <meta name="theme-color" content="#2B3021">
+  <title>Bloom House · Caffè, bevande e dolci</title>
+  <meta name="claude:search" content="Bloom House is a café website with a landing page, a photo menu of coffees and desserts, opening hours and contacts. It links to a web app where customers order from their table and staff manage tables, orders and the cash desk. Olive and gold design with an elegant serif.">
+  <meta name="description" content="Bloom House, caffè e pasticceria a Milano. Caffè di specialità e dolci fatti in casa. Ordina dal tavolo con la nostra web app.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sito.css">
+</head>
+<!-- Landing page of the café. The web app is index.html (browser) and mobile.html (phone). -->
+<body class="site">
+  <header class="s-nav">
+    <a class="s-logo" href="#top">Bloom House</a>
+    <nav aria-label="Sezioni del sito">
+      <a href="#menu">Menu</a>
+      <a href="#come-funziona">Come ordinare</a>
+      <a href="#chi-siamo">Chi siamo</a>
+      <a href="#contatti">Orari e contatti</a>
+      <a href="index.html" class="s-muted">Area staff</a>
+    </nav>
+    <a class="btn go sm" href="index.html#cliente">Ordina dal tavolo</a>
+  </header>
+
+  <section class="s-hero" id="top">
+    <div class="s-hero-in">
+      <span class="s-eyebrow">Coffee · Art · Community · Milano</span>
+      <h1>Caffè di specialità e dolci fatti in casa</h1>
+      <p>Miscele tostate per noi, latte montato a regola d’arte e una vetrina di dolci sfornati ogni mattina. Siediti, ordina dal telefono e al resto pensiamo noi.</p>
+      <div class="s-cta"><a class="btn go big" href="index.html#cliente">Ordina dal tavolo</a><a class="btn s-ghost big" href="#menu">Guarda il menu</a></div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="come-funziona">
+    <h2>Ordinare è semplice</h2>
+    <ol class="s-steps">
+      <li><b>1</b><h3>Registrati</h3><p>Crea il tuo account in pochi secondi con nome, email e password.</p></li>
+      <li><b>2</b><h3>Ordina dal tavolo</h3><p>Scegli il numero del tavolo, sfoglia il menu con le foto e personalizza ogni caffè.</p></li>
+      <li><b>3</b><h3>Segui l’ordine</h3><p>I caffè vanno al bar, i dolci in cucina. Vedi quando sono pronti.</p></li>
+      <li><b>4</b><h3>Preconto e conto</h3><p>Controlla il preconto in ogni momento e chiedi il conto con un tocco.</p></li>
+    </ol>
+  </section>
+
+  <section class="s-sec" id="menu">
+    <h2>Il nostro menu</h2>
+    <p class="s-sub">Dieci caffè e dieci dolci. Prezzi IVA inclusa.</p>
+    <div id="menu-app"></div>
+    <div class="s-center"><a class="btn go big" href="index.html#cliente">Ordina ora dal tavolo</a></div>
+  </section>
+
+  <section class="s-sec s-about" id="chi-siamo">
+    <img src="images/site/sala.jpg" alt="Il bancone del caffè Bloom House">
+    <div>
+      <h2>Chi siamo</h2>
+      <p>Bloom House è un caffè di quartiere dove si sta bene: un bancone luminoso, un dehors con le piante e una macchina del caffè sempre accesa.</p>
+      <p>Lavoriamo con torrefazioni artigianali, latte fresco e dolci preparati ogni giorno nel nostro laboratorio.</p>
+    </div>
+  </section>
+
+  <section class="s-sec" id="contatti">
+    <h2>Orari e contatti</h2>
+    <div class="s-info">
+      <div><h3>Dove siamo</h3><p>Via dei Fiori 8, Milano</p></div>
+      <div><h3>Mattina</h3><p>7:30–15:00</p></div>
+      <div><h3>Pomeriggio</h3><p>15:00–21:00</p></div>
+      <div><h3>Telefono</h3><p>02 555 1234</p></div>
+      <div><h3>Aperti</h3><p>Tutti i giorni</p></div>
+    </div>
+  </section>
+
+  <footer class="s-foot">
+    <span id="s-foot"></span>
+    <span><a href="index.html#cliente">Ordina</a> · <a href="index.html">Area staff</a></span>
+  </footer>
+
+  <script src="menu-dati.js"></script>
+  <script src="sito.js"></script>
+</body>
+</html>
