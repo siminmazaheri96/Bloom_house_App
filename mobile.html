@@ -2891,8 +2891,8 @@ function galleryData(){
   return S.gallery;
 }
 function seedGallery(){
-  return {v:2, sample:true, artist:'Simin', intro:'Dipinti originali, esposti nel nostro caffè. Tutte le opere sono in vendita: chiedi al bancone.', wall:null, wallAt:null, requests:[],
-    items:ART_SEED.map(([title, tech, size, year, price, onWall, sold, file], i) => ({id:'a' + i, title, tech, size, year, price, onWall, sold, photo:null}))};   /* public release: the example photos are not included; upload the real artworks in Impostazioni → Galleria or put them in images/galleria/ */
+  return {v:2, sample:true, artist:'Simin', intro:'Le opere esposte nel nostro caffè. Per informazioni chiedi al bancone.', wall:null, wallAt:null, requests:[],
+    items:ART_SEED.map(([title, tech, size, year, price, onWall, sold, file], i) => ({id:'a' + i, title, tech, size, year, price, onWall, sold, photo:file ? 'images/galleria/' + file + '.jpg' : null}))};   /* example images used for educational purposes (source: Pinterest), rights belong to their authors: see README */
 }
 const artPhoto = (a, i) => a.photo || artPlaceholder(i);
 /* The wall today: the real photo if uploaded, otherwise a drawing of the wall with the works marked "in sala" */
@@ -2920,7 +2920,7 @@ function renderGallery(){
   $('#app').innerHTML = `<div class="g-app gl">
     <header class="g-top"><a class="g-brand" href="#" data-a="gal-exit" title="Torna alla schermata iniziale">${badge('g-badge')}<div><b>${esc(S.venue.name)}</b><span>Galleria</span></div></a>
       <button class="btn ghost sm" data-a="gal-exit">← Indietro</button></header>
-    <section class="gl-hero"><div><span class="g-eyebrow">Galleria d’arte</span><h1>Le opere di ${esc(g.artist)}</h1><p class="g-lead">${esc(g.intro)}</p>${g.sample ? '<p class="gl-sample">Immagini di esempio: titoli, misure e prezzi sono provvisori.</p>' : ''}</div></section>
+    <section class="gl-hero"><div><span class="g-eyebrow">Galleria d’arte</span><h1>${g.sample ? 'Le opere in galleria' : 'Le opere di ' + esc(g.artist)}</h1><p class="g-lead">${esc(g.intro)}</p>${g.sample ? '<p class="gl-sample">Immagini a scopo didattico, diritti dei rispettivi autori (fonte: Pinterest). Titoli, misure e prezzi sono di esempio.</p>' : ''}</div></section>
     <section class="gl-wall"><div class="gl-wall-h"><h2>Sulla parete, oggi</h2><span class="gl-live"><i></i>${onCount} ${onCount === 1 ? 'opera esposta' : 'opere esposte'}${g.wallAt ? ` · foto del ${new Date(g.wallAt).toLocaleDateString('it-IT', {day:'numeric', month:'long'})}` : ''}</span></div>
       <div class="gl-wall-frame">${wallScene()}</div></section>
     <section class="g-sec"><div class="gl-filt" role="tablist" aria-label="Filtra le opere">${[['tutte','Tutte'],['sala','In sala adesso'],['vendita','In vendita'],['vendute','Vendute']].map(([k, l]) => `<button role="tab" class="${f === k ? 'on' : ''}" aria-selected="${f === k}" data-a="gal-f" data-k="${k}">${l}</button>`).join('')}</div>
@@ -2933,7 +2933,7 @@ function galleryDetail(i){
   const g = galleryData(), a = g.items[i]; if (!a) return;
   $('#modal').innerHTML = `<div class="scrim" data-a="modal-close"><div class="sheet g-sheet gl-sheet" role="dialog" aria-modal="true" aria-label="${esc(a.title)}">
     <div class="gl-big"><img src="${artPhoto(a, i)}" alt="${esc(a.title)}"><button class="g-x" data-a="modal-close" aria-label="Chiudi">×</button></div>
-    <div class="sheet-h"><div><h2>${esc(a.title)}</h2><div class="muted">${esc(g.artist)} · ${esc(a.tech)} · ${esc(a.size)} · ${a.year}</div></div><b class="g-price">${a.sold ? 'Venduto' : eur(a.price)}</b></div>
+    <div class="sheet-h"><div><h2>${esc(a.title)}</h2><div class="muted">${g.sample ? 'Immagine di esempio · © autore originale (fonte: Pinterest)' : esc(g.artist)} · ${esc(a.tech)} · ${esc(a.size)} · ${a.year}</div></div><b class="g-price">${a.sold ? 'Venduto' : eur(a.price)}</b></div>
     <div class="sheet-b">${a.onWall && !a.sold ? '<div class="g-note ok">Questa opera è appesa nel caffè in questo momento: puoi vederla dal vivo.</div>' : ''}
       ${a.sold ? '<p class="muted">Questa opera ha già trovato casa. Chiedi al bancone se ci sono opere simili.</p>' : `<div class="field"><label for="glname">Il tuo nome</label><input id="glname" autocomplete="name" placeholder="Così sappiamo chi cercare" value="${esc(G.guestName || '')}"></div>
       <div class="field"><label for="glcontact">Telefono o email <small class="muted">facoltativo</small></label><input id="glcontact" autocomplete="tel"></div>`}</div>

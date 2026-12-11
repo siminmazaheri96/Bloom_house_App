@@ -47,7 +47,7 @@ Nella schermata di apertura:
   servizio; va in **Cucina** (gruppi `ldBase`, `ldTop`, `ldSauce`, `ldServe`).
 - **Galleria** (la cornice al centro): le opere dell’artista con prezzo, tecnica e misure, filtri (in sala adesso,
   in vendita, vendute), la foto della parete di oggi e il pulsante “Mi interessa” (la richiesta arriva allo staff).
-  Si apre anche con `index.html#galleria`. In questa versione pubblica le opere sono disegni segnaposto con titoli, misure e prezzi di esempio: le foto vere si caricano da *Impostazioni → Galleria* oppure si mettono in `images/galleria/`. Il titolare cambia foto, titoli, prezzi, toglie la nota e carica
+  Si apre anche con `index.html#galleria`. Le 8 immagini in `images/galleria/` sono **immagini a scopo didattico, diritti dei rispettivi autori** (fonte: Pinterest): servono solo a mostrare come funziona la galleria in questo progetto d'esame. Titoli, misure e prezzi sono inventati. Le foto delle opere vere si caricano da *Impostazioni → Galleria* oppure si mettono in `images/galleria/`; con l'interruttore “Nota immagini di esempio” la nota sparisce. Il titolare cambia foto, titoli, prezzi, toglie la nota e carica
   la foto della parete da *Impostazioni → Galleria*.
 - **Area lavoro** (tazza di espresso): scegli chi sei (cameriere, cassa, cucina, titolare) e inserisci il PIN.
 
@@ -107,6 +107,8 @@ L'app si apre a tutto schermo con l'icona Bloom House e funziona anche senza int
 Il file `.nojekyll` dice a GitHub di pubblicare i file così come sono.
 
 ## Crediti
+
+- **Galleria:** immagini a scopo didattico, diritti dei rispettivi autori (fonte: Pinterest). Non sono opere dell'autrice del progetto e non sono in vendita. Se sei l'autore di una di queste immagini e vuoi che venga tolta, apri una *issue* e la rimuoviamo subito.
 
 - Alcune foto del menu sono di [Unsplash](https://unsplash.com) (licenza Unsplash).
 - Font: Cormorant Garamond, Manrope, Jost e Josefin Sans da Google Fonts.
