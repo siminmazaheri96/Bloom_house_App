@@ -1023,6 +1023,24 @@ html.g-on .g-tpad button:active{background:#D9B868; color:#1E2117}
 @media (max-width:800px){ .st-grid{grid-template-columns:1fr} .st-prev{position:sticky; top:182px; z-index:14; display:grid; grid-template-columns:96px 1fr; text-align:left; gap:4px 14px; align-items:center; padding:10px 14px; border-radius:0 0 20px 20px}
   .st-stage{grid-row:span 3; width:96px} .st-name{font-size:21px; margin:0} .st-desc{font-size:12px; margin:0} .st-price{justify-self:start; font-size:15px; padding:5px 12px} }
 @media (prefers-reduced-motion: reduce){ .st-steam path{animation:none; opacity:.5} .st-svg *{transition:none} }
+
+/* step before the menu */
+.g-ch{max-width:980px; margin:0 auto; padding:28px 20px 40px; text-align:center}
+.g-ch h1{font-family:var(--display); font-weight:600; font-size:clamp(30px,5vw,46px); margin:8px 0 26px}
+.g-ch-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.g-ch-c{display:flex; flex-direction:column; align-items:center; gap:10px; padding:28px 20px; border-radius:var(--r-xl); border:1px solid var(--rule); background:var(--sheet); color:inherit; font:inherit; cursor:pointer; transition:transform .15s, border-color .15s}
+.g-ch-c:hover,.g-ch-c:focus-visible{transform:translateY(-3px); border-color:#D9B868}
+.g-ch-t{display:flex; flex-direction:column; gap:8px; align-items:center}
+.g-ch-c b{font-family:var(--display); font-size:26px; font-weight:600}
+.g-ch-c small{color:var(--ink-2); font-size:14px; line-height:1.45; max-width:240px}
+.g-ch-i{width:78px; height:78px; border-radius:50%; border:1.5px solid #D9B868; display:grid; place-items:center; color:#D9B868}
+.g-ch-i svg{width:44px; height:44px}
+.g-ch-n{font-family:var(--display); font-size:32px; font-weight:600}
+.g-browse-note{margin:0 0 14px}
+.g-browse .g-plus{display:none}
+.g-layout.g-browse{display:block!important}
+.g-app:has(.g-browse){max-width:1200px}
+@media (max-width:700px){ .g-ch-grid{grid-template-columns:1fr} .g-ch-c{flex-direction:row; text-align:left; padding:16px} .g-ch-c > span:first-child{flex:none} .g-ch-c b{font-size:21px; display:block} .g-ch-i{width:60px; height:60px} .g-ch-i svg{width:34px; height:34px} .g-ch-t{align-items:flex-start; gap:4px} }
 </style>
 </head>
 <body>
@@ -1189,6 +1207,10 @@ S.prices = S.prices || {}; S.vatOv = S.vatOv || {}; S.menuExtra = S.menuExtra ||
 S.menuExtra.forEach(p => PRODUCTS.push(p));
 /* pizzeria added later: saved data gets its user and printer */
 if (!S.staff.some(x => x.role === 'pizzeria')) S.staff.push({name:'Pizzeria', role:'pizzeria', pin:'4444', active:true});
+/* takeaway added later: a room "Asporto" with numbered pick-up slots A1..A6 (they work like tables for staff) */
+if (!S.tables.some(t => t.takeaway)) { if (!S.rooms.includes('Asporto')) S.rooms.push('Asporto');
+  for (let i = 1; i <= 6; i++) S.tables.push({id:'tA' + i, room:'Asporto', num:'A' + i, seats:1, shape:'round', x:160 + ((i - 1) % 3) * 260, y:i <= 3 ? 200 : 420, w:80, h:80, rot:0, takeaway:true});
+  S.decor.push({id:'d' + uid(), room:'Asporto', type:'cassa', x:880, y:300, w:150, h:70, rot:0, label:'Ritiro asporto'}); }
 if (S.printers && !S.printers.some(x => x.station === 'pizzeria')) S.printers.push({name:'Pizzeria', ip:'192.168.1.54', station:'pizzeria'});
 PRODUCTS.forEach(p => { if (S.available[p.id] === false) p.available = false; if (S.prices[p.id]) p.price = S.prices[p.id]; if (S.vatOv[p.id]) p.vat = S.vatOv[p.id]; });
 function save(){ try { localStorage.setItem('tc-demo-v5', JSON.stringify(S)); return true; } catch (e) { return false; } }
@@ -2441,7 +2463,7 @@ if (location.hash === '#cliente') G.on = true;
 if (location.hash === '#galleria') { G.gal = true; G.on = false; }
 const urlTable = new URLSearchParams(location.search).get('tavolo');
 if (urlTable) { G.on = true; }
-if (urlTable) { const t = S.tables.find(x => x.num.toLowerCase() === urlTable.toLowerCase()); if (t && G.table !== t.id) { G.table = null; G.pre = t.id; } }
+if (urlTable) { const t = S.tables.find(x => x.num.toLowerCase() === urlTable.toLowerCase()); if (t && G.table !== t.id) { G.table = null; G.pre = t.id; } if (t) G.mode = 'table'; }
 
 /* Read the latest shared data, so we never overwrite what the staff just did */
 function reload(){
@@ -2454,7 +2476,18 @@ function commit(fn){ reload(); fn(); save(); }
 
 const me = () => G.customer && S.customers.find(c => c.id === G.customer);
 const myTable = () => G.table && tableById(G.table);
-const myOrder = () => G.table ? S.orders[G.table] : null;
+const myOrder = () => G.table && G.mode !== 'menu' ? S.orders[G.table] : null;
+const placeName = t => t ? (t.takeaway ? `Asporto ${t.num}` : `Tavolo ${t.num}`) : '';
+/* every place (table or takeaway) has its own cart: changing table never shows another table's cart or orders */
+const destKey = () => G.mode === 'asporto' ? 'asporto' : G.mode === 'table' && G.table ? G.table : null;
+function setDest(mode, table){
+  const old = destKey(); G.carts = G.carts || {};
+  if (old) G.carts[old] = G.cart; else if (G.cart.length && mode !== 'menu') G.carts.__keep = G.cart;
+  G.mode = mode; G.table = mode === 'table' ? table : mode === 'asporto' ? G.asportoTable || null : null;
+  if (mode === 'asporto' && G.table && !S.orders[G.table]) G.table = G.asportoTable = null;
+  const k = destKey(); G.cart = mode === 'menu' ? [] : (k && G.carts[k]) || G.carts.__keep || []; delete G.carts.__keep;
+  G.screen = 'menu'; G.choosing = false; keepG();
+}
 const cartCount = () => G.cart.reduce((s, l) => s + l.qty, 0);
 const cartTotal = () => r2(G.cart.reduce((s, l) => s + l.price * l.qty, 0));
 const photo = (pid, cls) => { const ph = photoOf(pid); return `<span class="${cls}">${ph ? `<img src="${ph}" alt="" loading="lazy">` : mark()}</span>`; };
@@ -2464,17 +2497,32 @@ function renderGuest(){
   keepG(); document.documentElement.classList.add('g-on');
   if (G.authOpen) return guestAuth();
   if (!me()) ensureGuest();
-  if (!myTable() && G.pre && tableById(G.pre)) { G.table = G.pre; delete G.pre; }
-  const t = myTable(), o = myOrder(), n = cartCount();
+  if (G.pre && tableById(G.pre)) { setDest('table', G.pre); delete G.pre; }
+  if (!G.mode || G.choosing) return guestChoose();
+  const t = G.mode === 'menu' ? null : myTable(), o = myOrder(), n = cartCount();
   const top = `<header class="g-top">
     <a class="g-brand" href="#" data-a="g-home" title="Torna alla schermata iniziale">${badge('g-badge')}<div><b>${esc(S.venue.name)}</b><span>${esc(S.venue.tagline)}</span></div></a>
-    <button class="g-pill ${t ? '' : 'ask'}" data-a="g-table" title="Il tavolo dove portiamo l’ordine">${t ? `Tavolo ${esc(t.num)}<small>cambia</small>` : 'Il tuo tavolo?'}</button>
+    <button class="g-pill" data-a="g-choose" title="Cambia: solo menu, tavolo o asporto">${G.mode === 'menu' ? 'Solo menu<small>ordina</small>' : G.mode === 'asporto' ? `${t ? esc(placeName(t)) : 'Asporto'}<small>cambia</small>` : t ? `${esc(placeName(t))}<small>cambia</small>` : 'Il tuo tavolo?'}</button>
   </header>
   <div class="g-bar"><nav class="g-tabs" aria-label="Sezioni"><button class="${G.screen === 'menu' ? 'on' : ''}" data-a="g-screen" data-s="menu">Menu</button>
-    <button class="${G.screen === 'status' ? 'on' : ''}" data-a="g-screen" data-s="status">Ordine e preconto${o && o.items.length ? `<em>${o.items.reduce((s, i) => s + i.qty, 0)}</em>` : ''}</button></nav>
+    ${G.mode === 'menu' ? '' : `<button class="${G.screen === 'status' ? 'on' : ''}" data-a="g-screen" data-s="status">Ordine e preconto${o && o.items.length ? `<em>${o.items.reduce((s, i) => s + i.qty, 0)}</em>` : ''}</button>`}</nav>
     <span class="g-user">${me().guest ? (G.guestName ? `Ciao, ${esc(G.guestName)}` : 'Benvenuto') : `Ciao, ${esc(me().name.split(' ')[0])} · <button class="link" data-a="g-logout">Esci</button>`}</span></div>`;
-  const bar = n && G.screen === 'menu' ? `<button class="g-cartbar" data-a="g-cart"><span class="g-cartn">${n}</span><span>Vedi il carrello</span><b>${eur(cartTotal())}</b></button>` : '';
-  $('#app').innerHTML = `<div class="g-app">${top}${G.screen === 'status' ? guestStatus(o) : `<div class="g-layout"><div class="g-main">${guestMenu()}</div>${cartPanel()}</div>`}</div>${bar}`;
+  if (G.mode === 'menu') G.screen = 'menu';
+  const bar = n && G.screen === 'menu' && G.mode !== 'menu' ? `<button class="g-cartbar" data-a="g-cart"><span class="g-cartn">${n}</span><span>Vedi il carrello</span><b>${eur(cartTotal())}</b></button>` : '';
+  $('#app').innerHTML = `<div class="g-app">${top}${G.screen === 'status' ? guestStatus(o) : `<div class="g-layout ${G.mode === 'menu' ? 'g-browse' : ''}"><div class="g-main">${G.mode === 'menu' ? '<div class="g-note g-browse-note">Stai guardando il menu. Per ordinare <button class="link" data-a="g-choose">scegli tavolo o asporto</button>.</div>' : ''}${guestMenu()}</div>${G.mode === 'menu' ? '' : cartPanel()}</div>`}</div>${bar}`;
+}
+/* Step before the menu: just look, order at a table, or take away */
+function guestChoose(){
+  const back = G.mode;
+  $('#app').innerHTML = `<div class="g-app g-choose">
+    <header class="g-top"><a class="g-brand" href="#" data-a="g-home" title="Torna alla schermata iniziale">${badge('g-badge')}<div><b>${esc(S.venue.name)}</b><span>${esc(S.venue.tagline)}</span></div></a></header>
+    <section class="g-ch"><span class="g-eyebrow">Benvenuto</span><h1>Come vuoi usare il menu?</h1>
+      <div class="g-ch-grid">
+        <button class="g-ch-c" data-a="g-mode" data-m="menu"><span class="g-ch-i">${catIcon('caffe')}</span><span class="g-ch-t"><b>Solo menu</b><small>Guardo piatti, prezzi e ingredienti, senza ordinare.</small></span></button>
+        <button class="g-ch-c" data-a="g-mode" data-m="table"><span class="g-ch-i g-ch-n">12</span><span class="g-ch-t"><b>Ordino al tavolo</b><small>Scrivo il numero del tavolo: ordini e preconto sono solo di quel tavolo.</small></span></button>
+        <button class="g-ch-c" data-a="g-mode" data-m="asporto"><span class="g-ch-i">${catIcon('pizze')}</span><span class="g-ch-t"><b>Da portare via</b><small>Ordino e ritiro alla cassa con il mio numero d’asporto.</small></span></button>
+      </div>
+      ${back ? '<p class="g-small"><button class="link" data-a="g-mode-back">← Torna a dov’ero</button></p>' : ''}</section></div>`;
 }
 
 /* ---------- 1. no login needed: a guest profile is made on the first visit.
@@ -2573,14 +2621,14 @@ function guestStatus(o){
   if (!o || !o.items.length) return `<section class="g-sec"><div class="g-empty">${mark()}<h2>Nessun ordine ancora</h2><p>Quando invii un ordine, qui vedi a che punto è ogni piatto e il preconto.</p><button class="btn go" data-a="g-screen" data-s="menu">Sfoglia il menu</button></div></section>`;
   const tt = totals(o), vat = {};
   o.items.forEach(i => { if (i.free) return; const p = prod(i.pid), rate = p ? p.vat : 10; vat[rate] = (vat[rate] || 0) + i.price * i.qty; });
-  return `<section class="g-sec"><h2>Il tuo ordine</h2><p class="g-sub">Tavolo ${esc(myTable().num)}, aggiornato in tempo reale</p>
+  return `<section class="g-sec"><h2>Il tuo ordine</h2><p class="g-sub">${esc(placeName(myTable()))}, aggiornato in tempo reale${myTable().takeaway ? '. Ritira alla cassa quando è pronto.' : ''}</p>
     ${o.preconto ? '<div class="g-note ok">Conto richiesto: arriviamo al tavolo con il preconto. Puoi pagare anche in cassa.</div>' : ''}
     ${o.call ? '<div class="g-note">Abbiamo avvisato il cameriere, arriva subito.</div>' : ''}
     <div class="g-lines">${o.items.map(i => `<div class="g-line">${photo(i.pid, 'g-lph')}<span class="g-lt"><b>${i.qty}× ${esc(i.name)}</b>${describe(i) ? `<small>${esc(describe(i))}</small>` : ''}${i.note ? `<small>Nota: ${esc(i.note)}</small>` : ''}<small>${esc(STATIONS[i.station] || '')}${i.by ? ', ordinato da ' + esc(i.by) : ''}</small></span>
       <span class="g-st s-${i.status}">${STEP[i.status] || ''}</span></div>`).join('')}</div>
     <h2 class="g-h2">Preconto</h2>
     <div class="g-receipt">
-      <div class="g-r-h"><b>${esc(S.venue.name)}</b><span>${esc(S.venue.address)}</span><span>Tavolo ${esc(myTable().num)} · ${o.covers || 1} ${o.covers === 1 ? 'persona' : 'persone'} · ${new Date().toLocaleString('it-IT', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</span></div>
+      <div class="g-r-h"><b>${esc(S.venue.name)}</b><span>${esc(S.venue.address)}</span><span>${esc(placeName(myTable()))} · ${o.covers || 1} ${o.covers === 1 ? 'persona' : 'persone'} · ${new Date().toLocaleString('it-IT', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</span></div>
       ${o.items.map(i => `<div class="g-r-l"><span>${i.qty} × ${esc(i.name)}${i.free ? ' (omaggio)' : ''}</span><span>${eur(i.free ? 0 : i.price * i.qty)}</span></div>`).join('')}
       ${tt.coperto ? `<div class="g-r-l"><span>Coperto</span><span>${eur(tt.coperto)}</span></div>` : ''}
       ${tt.serv ? `<div class="g-r-l"><span>Servizio</span><span>${eur(tt.serv)}</span></div>` : ''}
@@ -2919,7 +2967,7 @@ function guestSheet(){
       <div><h3>Note o allergie</h3><textarea data-in="g-note" placeholder="Per esempio: allergia alle noci" aria-label="Note o allergie">${esc(ed.note)}</textarea></div>
     </div>
     <div class="sheet-f"><div class="stepper" aria-label="Quantità"><button data-a="g-qty" data-d="-1" aria-label="Meno">−</button><output>${ed.qty}</output><button data-a="g-qty" data-d="1" aria-label="Più">+</button></div>
-      <button class="btn go" data-a="g-add">${ed.editIdx != null ? 'Salva modifiche' : 'Aggiungi'}, ${eur(unit * ed.qty)}</button></div>
+      <button class="btn go" data-a="g-add">${G.mode === 'menu' ? 'Per ordinare scegli tavolo o asporto' : `${ed.editIdx != null ? 'Salva modifiche' : 'Aggiungi'}, ${eur(unit * ed.qty)}`}</button></div>
   </div></div>`;
 }
 
@@ -2931,7 +2979,7 @@ function guestTableAsk(err){
     <div class="sheet-b"><div class="g-tin" aria-live="polite">${v ? esc(v) : '<span>—</span>'}</div><div class="pin-err" role="alert">${esc(err || '')}</div>
       <div class="pin-pad g-tpad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-a="g-tkey" data-k="${n}">${n}</button>`).join('')}<button data-a="g-tkey" data-k="B" aria-label="B, bancone">B</button><button data-a="g-tkey" data-k="0">0</button><button data-a="g-tkey" data-k="c" aria-label="Cancella">⌫</button></div>
       <p class="g-small">Bancone: B1, B2, B3, B4 · Dehors: dal 20 al 25</p></div>
-    <div class="sheet-f">${G.afterTable ? '' : '<button class="btn ghost" data-a="modal-close">Più tardi</button>'}<button class="btn go big" data-a="g-tok" ${v ? '' : 'disabled'}>Conferma il tavolo</button></div></div></div>`;
+    <div class="sheet-f">${G.afterTable === 'mode' ? '<button class="btn ghost" data-a="modal-close">Indietro</button>' : G.afterTable ? '' : '<button class="btn ghost" data-a="modal-close">Più tardi</button>'}<button class="btn go big" data-a="g-tok" ${v ? '' : 'disabled'}>Conferma il tavolo</button></div></div></div>`;
 }
 /* Cart lines, shared by the side panel (computer) and the cart sheet (phone): quantity, edit, remove */
 const cartLines = () => G.cart.map((l, i) => { const d = describe({pid:l.pid, choices:l.choices}), lab = catOf(prod(l.pid)).custom;
@@ -2945,7 +2993,7 @@ function cartPanel(){
     <div class="g-side-h"><h2>Il tuo carrello</h2>${n ? `<span class="g-cartn">${n}</span>` : ''}</div>
     ${n ? `<div class="g-lines">${cartLines()}</div>${nameField()}
       <div class="g-sum"><div class="big"><span>Totale</span><span>${eur(cartTotal())}</span></div></div>
-      <p class="g-small">${myTable() ? `Tavolo ${esc(myTable().num)}` : 'Il numero del tavolo te lo chiediamo all’invio.'}</p>
+      <p class="g-small">${G.mode === 'asporto' ? 'Da portare via: ritiri alla cassa con il tuo numero.' : myTable() ? esc(placeName(myTable())) : 'Il numero del tavolo te lo chiediamo all’invio.'}</p>
       <button class="btn go big block" data-a="g-send">Invia l’ordine, ${eur(cartTotal())}</button>`
       : `<div class="g-side-empty">${catIcon('studio')}<p>Il carrello è vuoto.<br>Tocca <b>+</b> su un prodotto o crea qualcosa nel Lab.</p></div>`}
   </div></aside>`;
@@ -2953,7 +3001,7 @@ function cartPanel(){
 function guestCart(){
   if (!G.cart.length) { closeModal(); return renderGuest(); }
   $('#modal').innerHTML = `<div class="scrim" data-a="modal-close"><div class="sheet g-cartsheet" role="dialog" aria-modal="true" aria-label="Carrello">
-    <div class="sheet-h"><div><h2>Il tuo carrello</h2><div class="muted">${myTable() ? `Tavolo ${esc(myTable().num)}, controlla e invia` : 'Controlla e invia'}</div></div><button class="btn ghost sm" data-a="modal-close">Continua</button></div>
+    <div class="sheet-h"><div><h2>Il tuo carrello</h2><div class="muted">${G.mode === 'asporto' ? 'Da portare via, controlla e invia' : myTable() ? `${esc(placeName(myTable()))}, controlla e invia` : 'Controlla e invia'}</div></div><button class="btn ghost sm" data-a="modal-close">Continua</button></div>
     <div class="sheet-b"><div class="g-lines">${cartLines()}</div>
       ${nameField()}
       <div class="g-sum"><div class="big"><span>Totale</span><span>${eur(cartTotal())}</span></div></div></div>
@@ -3041,7 +3089,7 @@ Object.assign(A, {
   'g-auth': d => { G.auth = d.m; guestAuth(); },
   'gal-enter': () => { G.gal = true; Music.stop(); reload(); render(); window.scrollTo(0, 0); },
   'gal-exit': () => { G.gal = false; keepG(); closeModal(); document.documentElement.classList.remove('g-on'); history.replaceState(null, '', location.pathname); renderLogin.step = null; render(); },
-  'gal-menu': () => { G.gal = false; G.on = true; reload(); render(); window.scrollTo(0, 0); },
+  'gal-menu': () => { G.gal = false; G.on = true; G.choosing = true; reload(); render(); window.scrollTo(0, 0); },
   'gal-f': d => { G.galF = d.k; renderGallery(); },
   'gal-open': d => galleryDetail(Number(d.i)),
   'gal-ask': d => { const i = Number(d.i), name = ($('#glname').value || '').trim(), contact = ($('#glcontact').value || '').trim();
@@ -3051,7 +3099,11 @@ Object.assign(A, {
   'g-auth-open': () => { G.authOpen = true; G.auth = 'login'; renderGuest(); window.scrollTo(0, 0); },
   'g-auth-close': () => { G.authOpen = false; renderGuest(); },
   'g-logout': () => { G.customer = null; G.table = null; G.cart = []; G.auth = 'login'; G.authOpen = false; renderGuest(); },
-  'g-enter': () => { G.on = true; Music.stop(); reload(); render(); window.scrollTo(0, 0); },
+  'g-mode': d => { reload(); if (d.m === 'table') { G.afterTable = 'mode'; G.tIn = ''; return guestTableAsk(); } setDest(d.m); renderGuest(); window.scrollTo(0, 0);
+    if (d.m === 'asporto') toast('Da portare via: ordina e ritira alla cassa'); },
+  'g-mode-back': () => { G.choosing = false; renderGuest(); },
+  'g-choose': () => { closeModal(); G.choosing = true; renderGuest(); window.scrollTo(0, 0); },
+  'g-enter': () => { G.on = true; G.choosing = true; Music.stop(); reload(); render(); window.scrollTo(0, 0); },
   'g-home': () => { renderLogin.step = null; A['g-exit'](); },
   'g-staff': () => { renderLogin.step = 'staff'; A['g-exit'](); },
   'g-exit': () => { G.on = false; keepG(); document.documentElement.classList.remove('g-on'); history.replaceState(null, '', location.pathname); render(); },
@@ -3067,7 +3119,7 @@ Object.assign(A, {
     if (g.type === 'one') c[d.g] = d.o; else c[d.g] = c[d.g].includes(d.o) ? c[d.g].filter(x => x !== d.o) : [...c[d.g], d.o];
     const y = $('.g-sheet').scrollTop; guestSheet(); $('.g-sheet').scrollTop = y; },
   'g-qty': d => { G.ed.qty = Math.max(1, Math.min(20, G.ed.qty + Number(d.d))); const y = $('.g-sheet').scrollTop; guestSheet(); $('.g-sheet').scrollTop = y; },
-  'g-add': () => { const ed = G.ed, p = prod(ed.pid), price = priceOf(p, ed.choices), key = JSON.stringify([ed.pid, ed.choices, ed.note.trim()]);
+  'g-add': () => { if (G.mode === 'menu') { closeModal(); return A['g-choose'](); } const ed = G.ed, p = prod(ed.pid), price = priceOf(p, ed.choices), key = JSON.stringify([ed.pid, ed.choices, ed.note.trim()]);
     if (ed.editIdx != null && G.cart[ed.editIdx]) { G.cart[ed.editIdx] = {pid:p.id, name:p.name, price, qty:ed.qty, choices:ed.choices, note:ed.note.trim()}; G.ed = null; closeModal(); renderGuest(); return toast('Modifica salvata'); }
     const same = G.cart.find(l => JSON.stringify([l.pid, l.choices, l.note]) === key);
     if (same) same.qty += ed.qty; else G.cart.push({pid:p.id, name:p.name, price, qty:ed.qty, choices:ed.choices, note:ed.note.trim()});
@@ -3077,7 +3129,8 @@ Object.assign(A, {
   'g-tkey': d => { let v = G.tIn || ''; if (d.k === 'c') v = v.slice(0, -1); else if (v.length < 3) v += d.k; G.tIn = v; guestTableAsk(); },
   'g-tok': () => { reload(); const v = (G.tIn || '').trim().toLowerCase(), t = S.tables.find(x => x.num.toLowerCase() === v);
     if (!t) return guestTableAsk(`Il tavolo ${G.tIn} non esiste. Controlla il numero.`);
-    G.table = t.id; G.tIn = ''; keepG(); closeModal(); const next = G.afterTable; G.afterTable = null; renderGuest();
+    if (t.takeaway) return guestTableAsk(`${t.num} è un numero d’asporto: scegli “Da portare via”.`);
+    const next = G.afterTable; G.afterTable = null; G.tIn = ''; setDest('table', t.id); closeModal(); renderGuest(); window.scrollTo(0, 0);
     toast(`Tavolo ${t.num}`); if (next === 'send') { guestCart(); } },
   'g-lab': d => { G.lab = d.k; studioRedraw(); },
   'g-st-opt': d => { const st = labState(), g = GROUPS[d.g], c = st.choices;
@@ -3085,7 +3138,7 @@ Object.assign(A, {
     studioRedraw(); },
   'g-st-qty': d => { const st = labState(); st.qty = Math.max(1, Math.min(20, st.qty + Number(d.d))); studioRedraw(); },
   'g-st-reset': () => { G[labCur().key] = null; studioRedraw(); },
-  'g-st-add': () => { const L = labCur(), st = labState(L), p = prod(L.pid); if (!p || !p.available) return toast('Il Lab è chiuso in questo momento');
+  'g-st-add': () => { if (G.mode === 'menu') return A['g-choose'](); const L = labCur(), st = labState(L), p = prod(L.pid); if (!p || !p.available) return toast('Il Lab è chiuso in questo momento');
     const choices = JSON.parse(JSON.stringify(st.choices)), name = L.name(choices), price = priceOf(p, choices), note = st.note.trim();
     if (st.editIdx != null && G.cart[st.editIdx]) { G.cart[st.editIdx] = {pid:L.pid, name, price, qty:st.qty, choices, note}; G[L.key] = null; renderGuest(); return toast('Modifica salvata'); }
     const key = JSON.stringify([L.pid, choices, note]), same = G.cart.find(l => JSON.stringify([l.pid, l.choices, l.note]) === key);
@@ -3099,17 +3152,21 @@ Object.assign(A, {
     G.ed = Object.assign({pid:l.pid}, copy); closeModal(); guestSheet(); },
   'g-send': () => {
     if (!G.cart.length) return;
+    if (G.mode === 'menu') return A['g-choose']();
+    if (G.mode === 'asporto' && !(G.table && S.orders[G.table])) { reload();
+      const t = S.tables.find(x => x.takeaway && !S.orders[x.id]); if (!t) return toast('Asporto pieno in questo momento: chiedi alla cassa');
+      G.table = G.asportoTable = t.id; }
     if (!myTable()) { G.afterTable = 'send'; return guestTableAsk(); }
     const n = cartCount(), now = Date.now(), who = (G.guestName || '').trim() || me().name;
     const where = [...new Set(G.cart.map(l => STATIONS[catOf(prod(l.pid)).station]))];
     commit(() => {
       let o = S.orders[G.table];
-      if (!o) o = S.orders[G.table] = {covers:G.people, waiter:'App', openedAt:now, discount:null, payments:[], preconto:false, items:[], customer:who, customerId:G.customer};
+      if (!o) o = S.orders[G.table] = {covers:G.mode === 'asporto' ? 1 : G.people, takeaway:G.mode === 'asporto', waiter:G.mode === 'asporto' ? 'Asporto' : 'App', openedAt:now, discount:null, payments:[], preconto:false, items:[], customer:who, customerId:G.customer};
       G.cart.forEach(l => { const p = prod(l.pid), c = catOf(p);
         o.items.push({uid:uid(), pid:p.id, name:l.name || p.name, base:p.price, price:l.price, qty:l.qty, choices:l.choices, note:l.note, course:c.course, station:c.station, status:'sent', sentAt:now, guest:true, by:who}); });
     });
     G.cart = []; G.screen = 'status'; closeModal(); renderGuest(); window.scrollTo(0, 0);
-    toast(`Ordine inviato: ${n} ${n === 1 ? 'piatto' : 'piatti'} a ${where.join(', ')}`); },
+    toast(G.mode === 'asporto' ? `Ordine d’asporto ${myTable().num} inviato: ritiralo alla cassa` : `Ordine inviato: ${n} ${n === 1 ? 'piatto' : 'piatti'} a ${where.join(', ')}`); },
   'g-call': () => { commit(() => { const o = S.orders[G.table]; if (o) o.call = Date.now(); }); renderGuest(); toast('Il cameriere è stato avvisato'); },
   'g-bill': () => { commit(() => { const o = S.orders[G.table]; if (o) o.preconto = true; }); renderGuest(); toast('Conto richiesto'); }
 });

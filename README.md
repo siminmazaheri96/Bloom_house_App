@@ -25,8 +25,11 @@ Le due pagine hanno le stesse funzioni. `index.html` è per il browser del compu
 
 Nella schermata di apertura:
 
-- **Menu** (tazza con il cuore): si apre subito il menu, senza login, con lo stesso stile scuro e oro dell'Area lavoro.
-  Il **numero del tavolo** si chiede solo all'invio dell'ordine (tastierino; si cambia toccando "Tavolo N" in alto).
+- **Menu** (tazza con il cuore): senza login, con lo stesso stile scuro e oro dell'Area lavoro. Prima del menu il cliente
+  sceglie **Solo menu** (guarda senza ordinare), **Ordino al tavolo** (tastierino con il numero) oppure **Da portare via**
+  (l'ordine prende un numero d'asporto A1–A6, sala "Asporto" nell'Area lavoro, e si ritira alla cassa).
+  Carrello, ordini e preconto sono **separati per tavolo o asporto**: cambiando tavolo (pulsante in alto) non si vedono
+  gli ordini del tavolo di prima.
   Il **carrello** è sempre visibile: pannello a destra sul computer, barra in basso sul telefono; ogni riga si può
   modificare (quantità e opzioni, anche le creazioni del Lab) o rimuovere. Il cliente può scrivere il suo nome nel carrello. Menu con foto, carrello,
   invio dell'ordine, stato dei piatti in tempo reale, preconto (IVA e alla romana),
