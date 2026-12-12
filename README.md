@@ -37,16 +37,17 @@ Nella schermata di apertura:
 - **Bevande**: 18 bevande con foto (tè e tisane, chai, cioccolata calda, spremuta, smoothie, limonata, tè freddo,
   aranciata, acqua, spritz, gin tonic, cocktail, birra, vino) con le loro opzioni (limone, miele, ghiaccio, latte…).
   Vanno al **Bar**; le bevande alcoliche hanno IVA al 22%.
-- **Lab** (ultima scheda del menu cliente, solo per i clienti: non compare nell'Area lavoro): tre laboratori. *Caffè*: il cliente crea il suo caffè passo per passo
+- **Lab** (ultima scheda del menu cliente, solo per i clienti: non compare nell'Area lavoro): quattro laboratori. *Caffè*: il cliente crea il suo caffè passo per passo
   (caffè, latte, panna, amaro o alcol, tazza, tocco finale) e vede la tazza cambiare in tempo reale,
   con nome e prezzo. Va al **Bar** come gli altri caffè. Le opzioni e i prezzi sono in `menu-dati.js`
   (gruppi `stBase`, `stMilk`, `stPanna`, `stAlcol`, `stTazza`, `stExtra`).
   *Bevanda*: base (tè, tisana, cioccolata, limonata, tè freddo, succo, smoothie, tonica, prosecco), frutta ed erbe,
   dolcezza, latte o panna, alcol, caldo/freddo/frozen e bicchiere; riconosce Mojito, Spritz e Gin tonic. Va al **Bar**
   (gruppi `lb...`).
-  *Dolce*: sceglie il dolce (torta, cheesecake, brownie, panna cotta, crêpe, waffle, coppa di gelato) e cosa mettere
-  sopra (panna, miele, cioccolato fuso, caramello, frutti di bosco, fragole, granella, pistacchio, gelato…), salsa e
-  servizio; va in **Cucina** (gruppi `ldBase`, `ldTop`, `ldSauce`, `ldServe`).
+  *Primo*: formato di pasta (spaghetti, tagliatelle, penne, rigatoni, fusilli, farfalle, ravioli, gnocchi), sugo,
+  aggiunte e servizio, con il piatto disegnato dall'alto; riconosce Amatriciana, Arrabbiata, ai gamberi. Va in **Cucina** (gruppi `lp...`).
+  *Pizza*: impasto, base (rossa, bianca, pesto), formaggio, condimenti e taglio; riconosce Margherita, Diavola,
+  Capricciosa e altre. Va in **Pizzeria** (gruppi `lz...`).
 - **Galleria** (la cornice al centro): le opere dell’artista con prezzo, tecnica e misure, filtri (in sala adesso,
   in vendita, vendute), la foto della parete di oggi e il pulsante “Mi interessa” (la richiesta arriva allo staff).
   Si apre anche con `index.html#galleria`. Le 8 immagini in `images/galleria/` sono **immagini a scopo didattico, diritti dei rispettivi autori** (fonte: Pinterest): servono solo a mostrare come funziona la galleria in questo progetto d'esame. Titoli, misure e prezzi sono inventati. Le foto delle opere vere si caricano da *Impostazioni → Galleria* oppure si mettono in `images/galleria/`; con l'interruttore “Nota immagini di esempio” la nota sparisce. Il titolare cambia foto, titoli, prezzi, toglie la nota e carica

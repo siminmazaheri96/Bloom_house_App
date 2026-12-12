@@ -33,6 +33,17 @@ const GROUPS = {
   ldTop:{name:'Sopra', type:'many', options:[['Panna montata',0.5],['Miele',0.5],['Cioccolato fuso',0.8],['Caramello',0.6],['Frutti di bosco',1],['Fragole',0.8],['Granella di nocciole',0.5],['Pistacchio',0.8],['Zucchero a velo',0],['Pallina di gelato',1.5]]},
   ldSauce:{name:'Salsa nel piatto', type:'one', options:[['Niente salsa',0],['Frutti rossi',0.5],['Cioccolato',0.5],['Crema inglese',0.6],['Caramello salato',0.6]]},
   ldServe:{name:'Servizio', type:'one', options:[['Piattino',0],['Da dividere, due cucchiaini',0],['Da portare via',0.2]]},
+  /* Lab, primi: the customer builds a pasta dish. Price = 8,00 € + the extras chosen. */
+  lpShape:{name:'Pasta', type:'one', options:[['Spaghetti',0],['Penne',0],['Fusilli',0],['Rigatoni',0],['Farfalle',0],['Tagliatelle',1],['Ravioli',2],['Gnocchi',1]]},
+  lpSauce:{name:'Sugo', type:'one', options:[['Pomodoro',0],['Pesto',1],['Ragù',2],['Carbonara',2],['Panna e funghi',1.5],['Aglio, olio e peperoncino',0],['Burro e salvia',0.5],['Quattro formaggi',1.5]]},
+  lpAdd:{name:'Aggiungi', type:'many', options:[['Parmigiano',0.5],['Basilico',0],['Pomodorini',0.8],['Funghi',1],['Guanciale',1.5],['Gamberi',3],['Zucchine',0.8],['Olive',0.6],['Peperoncino',0]]},
+  lpServe:{name:'Servizio', type:'one', options:[['Piatto fondo',0],['Porzione abbondante',2.5],['Da portare via',0.2]]},
+  /* Lab, pizze: the customer builds a pizza. Price = 6,00 € + the extras chosen. */
+  lzDough:{name:'Impasto', type:'one', options:[['Classico',0],['Integrale',1],['Ai cereali',1.5],['Senza glutine',2.5]]},
+  lzBase:{name:'Base', type:'one', options:[['Rossa, pomodoro',0],['Bianca',0],['Pesto',1]]},
+  lzCheese:{name:'Formaggio', type:'one', options:[['Fior di latte',0],['Mozzarella di bufala',2],['Formaggio vegano',1.5],['Senza formaggio',0]]},
+  lzTop:{name:'Sopra', type:'many', options:[['Salame piccante',1.5],['Prosciutto cotto',1.5],['Prosciutto crudo',2.5],['Funghi',1],['Olive',1],['Peperoni',1],['Cipolla',0.5],['Pomodorini',1],['Carciofi',1.2],['Acciughe',1.5],['Rucola',1],['Basilico',0]]},
+  lzCut:{name:'Come la vuoi', type:'one', options:[['Intera',0],['Tagliata a spicchi',0],['Da portare via',0.5]]},
   /* Primi */
   pasta:{name:'Pasta', type:'one', options:[['Normale',0],['Senza glutine',1.5],['Integrale',1]]},
   primiExtra:{name:'Aggiungi', type:'many', options:[['Parmigiano extra',1],['Peperoncino',0],['Porzione abbondante',2.5],['Pane',1]]},
@@ -54,6 +65,8 @@ const CATS = [
      hidden:true = no own tab: the dessert lab lives inside the Lab tab. */
   {id:'labbev', name:'Lab bevande', station:'bar', groups:['lbBase','lbFruit','lbSweet','lbTop','lbAlc','lbTemp','lbGlass'], course:'Subito', custom:true, hidden:true},
   {id:'labdolci', name:'Lab dolci', station:'cucina', groups:['ldBase','ldTop','ldSauce','ldServe'], course:'Dolce', custom:true, hidden:true},
+  {id:'labprimi', name:'Lab primi', station:'cucina', groups:['lpShape','lpSauce','lpAdd','lpServe'], course:'1ª uscita', custom:true, hidden:true},
+  {id:'labpizza', name:'Lab pizza', station:'pizzeria', groups:['lzDough','lzBase','lzCheese','lzTop','lzCut'], course:'1ª uscita', custom:true, hidden:true},
   {id:'studio', name:'Lab', station:'bar', groups:['stBase','stMilk','stPanna','stAlcol','stTazza','stExtra'], course:'Subito', custom:true}
 ];
 /* The menu: [category, name, price, photo file in images/menu/, description, extra option groups (optional)] */
@@ -122,6 +135,8 @@ const MENU = [
 const PRODUCTS = MENU.map((p, i) => ({id:'p' + i, cat:p[0], name:p[1], price:p[2], photo:'images/menu/' + p[3] + '.jpg', desc:p[4], extra:p[5] || [], available:true}));
 PRODUCTS.push({id:'studio', cat:'studio', name:'Caffè su misura', price:1.3, photo:null, desc:'Creato da te nel Lab: caffè, latte, panna, amaro e tazza a scelta.', extra:[], available:true});
 PRODUCTS.push({id:'labbev', cat:'labbev', name:'Bevanda su misura', price:2.5, photo:null, desc:'Creata da te nel Lab: tè, succhi, smoothie o cocktail.', extra:[], available:true});
+PRODUCTS.push({id:'labprimo', cat:'labprimi', name:'Primo su misura', price:8, photo:null, desc:'Creato da te nel Lab: pasta, sugo e ingredienti a scelta.', extra:[], available:true});
+PRODUCTS.push({id:'labpizza', cat:'labpizza', name:'Pizza su misura', price:6, photo:null, desc:'Creata da te nel Lab: impasto, base, formaggio e farcitura a scelta.', extra:[], available:true});
 PRODUCTS.push({id:'labdolce', cat:'labdolci', name:'Dolce su misura', price:4, photo:null, desc:'Creato da te nel Lab: dolce, panna, miele, cioccolato e frutta sopra.', extra:[], available:true});
 PRODUCTS.forEach(p => { p.vat = 10; });
 /* alcohol is taxed at 22% in Italy */
