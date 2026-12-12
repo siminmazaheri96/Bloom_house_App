@@ -33,12 +33,22 @@ const GROUPS = {
   ldTop:{name:'Sopra', type:'many', options:[['Panna montata',0.5],['Miele',0.5],['Cioccolato fuso',0.8],['Caramello',0.6],['Frutti di bosco',1],['Fragole',0.8],['Granella di nocciole',0.5],['Pistacchio',0.8],['Zucchero a velo',0],['Pallina di gelato',1.5]]},
   ldSauce:{name:'Salsa nel piatto', type:'one', options:[['Niente salsa',0],['Frutti rossi',0.5],['Cioccolato',0.5],['Crema inglese',0.6],['Caramello salato',0.6]]},
   ldServe:{name:'Servizio', type:'one', options:[['Piattino',0],['Da dividere, due cucchiaini',0],['Da portare via',0.2]]},
+  /* Primi */
+  pasta:{name:'Pasta', type:'one', options:[['Normale',0],['Senza glutine',1.5],['Integrale',1]]},
+  primiExtra:{name:'Aggiungi', type:'many', options:[['Parmigiano extra',1],['Peperoncino',0],['Porzione abbondante',2.5],['Pane',1]]},
+  primiRemove:{name:'Togli', type:'remove', options:['Formaggio','Aglio','Cipolla','Peperoncino','Basilico']},
+  /* Pizze */
+  impasto:{name:'Impasto', type:'one', options:[['Classico',0],['Integrale',1],['Senza glutine',2.5],['Ai cereali',1.5]]},
+  pizzaAdd:{name:'Aggiungi', type:'many', options:[['Mozzarella di bufala',2],['Doppia mozzarella',1.5],['Prosciutto crudo',2.5],['Salame piccante',1.5],['Funghi',1],['Olive',1],['Rucola',1],['Burrata',3]]},
+  pizzaRemove:{name:'Togli', type:'remove', options:['Mozzarella','Pomodoro','Basilico','Origano','Aglio','Cipolla']},
   stExtra:{name:'Tocco finale', type:'many', options:[['Cacao',0],['Cannella',0],['Zucchero di canna',0],['Ghiaccio',0],['Sciroppo vaniglia',0.5],['Caramello',0.5],['Scaglie di cioccolato',0.5]]}
 };
-/* Categories. station = where the order is sent: bar or cucina */
+/* Categories. station = where the order is sent: bar, cucina or pizzeria */
 const CATS = [
   {id:'caffe', name:'Caffè', station:'bar', groups:['size','milk','coffeeExtra','temp'], course:'Subito'},
   {id:'bevande', name:'Bevande', station:'bar', groups:[], course:'Subito'},
+  {id:'primi', name:'Primi', station:'cucina', groups:['pasta','primiExtra','primiRemove'], course:'1ª uscita'},
+  {id:'pizze', name:'Pizze', station:'pizzeria', groups:['impasto','pizzaAdd','pizzaRemove'], course:'1ª uscita'},
   {id:'dolci', name:'Dolci', station:'cucina', groups:['dessert'], course:'Dolce'},
   /* custom:true = "Lab": not a list of dishes, the customer builds a drink or a dessert (app only, not on the website).
      hidden:true = no own tab: the dessert lab lives inside the Lab tab. */
@@ -85,7 +95,29 @@ const MENU = [
   ['bevande','Cocktail della casa',8,'cocktail','Rum ambrato, sciroppo d’acero e bitter all’arancia.'],
   ['bevande','Birra artigianale',5,'birra','Bionda alla spina, 0,4 l.'],
   ['bevande','Calice di vino rosso',5.5,'vino-rosso','Rosso toscano della casa.'],
-  ['bevande','Calice di vino bianco',5.5,'vino-bianco','Bianco fresco dell’Alto Adige.']
+  ['bevande','Calice di vino bianco',5.5,'vino-bianco','Bianco fresco dell’Alto Adige.'],
+  /* Pizze: go to the Pizzeria (added at the end so the ids of the other products do not change) */
+  ['pizze','Margherita',7,'margherita','Pomodoro, fior di latte e basilico.'],
+  ['pizze','Bufalina',10,'bufalina','Pomodoro, mozzarella di bufala campana DOP e basilico.'],
+  ['pizze','Diavola',9,'diavola','Pomodoro, fior di latte e salame piccante.'],
+  ['pizze','Quattro formaggi',10,'quattro-formaggi','Fior di latte, gorgonzola, fontina e parmigiano.'],
+  ['pizze','Crudo e rucola',12,'crudo-rucola','Pomodoro, fior di latte, prosciutto crudo e rucola a crudo.'],
+  ['pizze','Capricciosa',11,'capricciosa','Pomodoro, fior di latte, prosciutto cotto, funghi, carciofi e olive.'],
+  ['pizze','Ortolana',10,'ortolana','Pomodoro, fior di latte, peperoni, pomodorini e olive.'],
+  ['pizze','Spinaci e ricotta',10,'spinaci-ricotta','Fior di latte, spinaci saltati e ricotta fresca.'],
+  ['pizze','Napoli',9,'napoli','Pomodoro, fior di latte, acciughe, capperi e olive.'],
+  ['pizze','Funghi e cipolla',9,'funghi-cipolla','Pomodoro, fior di latte, funghi champignon e cipolla rossa.'],
+  /* Primi: go to the Cucina */
+  ['primi','Spaghetti al pomodoro',9,'spaghetti-pomodoro','Pomodoro San Marzano, basilico fresco e olio extravergine.'],
+  ['primi','Spaghetti alla carbonara',12,'carbonara','Guanciale croccante, tuorlo d’uovo, pecorino romano e pepe nero.'],
+  ['primi','Penne all’arrabbiata',10,'arrabbiata','Pomodoro, aglio e peperoncino calabrese. Piccante.'],
+  ['primi','Lasagne alla bolognese',13,'lasagne','Sfoglia all’uovo, ragù di manzo, besciamella e parmigiano.'],
+  ['primi','Tagliatelle al ragù',12,'tagliatelle-ragu','Tagliatelle fatte a mano con ragù cotto sei ore.'],
+  ['primi','Spaghetti allo scoglio',16,'scoglio','Gamberi, cozze, vongole e pomodorini.'],
+  ['primi','Fettuccine ai funghi porcini',14,'fettuccine-funghi','Porcini, prezzemolo e una noce di burro.'],
+  ['primi','Ravioli burro e salvia',12,'ravioli','Ravioli di ricotta e spinaci, burro nocciola e salvia.'],
+  ['primi','Farfalle al pesto',10,'farfalle-pesto','Pesto genovese, pomodorini e pinoli tostati.'],
+  ['primi','Spaghetti all’amatriciana',11,'amatriciana','Guanciale, pomodoro e pecorino.']
 ];
 const PRODUCTS = MENU.map((p, i) => ({id:'p' + i, cat:p[0], name:p[1], price:p[2], photo:'images/menu/' + p[3] + '.jpg', desc:p[4], extra:p[5] || [], available:true}));
 PRODUCTS.push({id:'studio', cat:'studio', name:'Caffè su misura', price:1.3, photo:null, desc:'Creato da te nel Lab: caffè, latte, panna, amaro e tazza a scelta.', extra:[], available:true});

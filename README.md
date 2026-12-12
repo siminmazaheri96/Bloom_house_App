@@ -3,8 +3,8 @@
 **Prova online:** dopo aver attivato GitHub Pages (vedi sotto) l'app è su `https://<tuo-utente>.github.io/<nome-repo>/`.
 
 Progetto d'esame: una **web app** per un caffè. I clienti si registrano, ordinano dal
-tavolo e vedono il **preconto**. Le comande vanno da sole al **Bar** (caffè) e in
-**Cucina** (dolci). La **Cassa** gestisce solo i soldi: conti, pagamenti e scontrini.
+tavolo e vedono il **preconto**. Le comande vanno da sole al **Bar** (caffè e bevande), in
+**Pizzeria** (pizze) e in **Cucina** (primi e dolci). La **Cassa** gestisce solo i soldi: conti, pagamenti e scontrini.
 HTML, CSS e JavaScript puri, nessuna installazione.
 
 ## File
@@ -14,7 +14,7 @@ index.html     la web app per il browser (computer e tablet): apertura, lato cli
 mobile.html    la stessa app pensata prima per il telefono (si installa come app; sul computer si vede dentro un telefono)
 sito.html      landing page del caffè (usa menu-dati.js, sito.js, sito.css)
 manifest.webmanifest, sw.js, images/app/   per installare l'app sul telefono e aprirla anche offline
-menu-dati.js   il menu: caffè, bevande e dolci, con prezzi, foto, descrizioni e opzioni
+menu-dati.js   il menu: caffè, bevande, primi, pizze e dolci, con prezzi, foto, descrizioni e opzioni
 images/menu/   una foto per ogni prodotto
 images/site/   foto della landing e della schermata di apertura
 ```
@@ -32,6 +32,8 @@ Nella schermata di apertura:
   invio dell'ordine, stato dei piatti in tempo reale, preconto (IVA e alla romana),
   chiedi il conto, chiama il cameriere. Si apre direttamente anche con `index.html#cliente`
   oppure, da un QR code sul tavolo, con `index.html?tavolo=7`. Con il QR code il tavolo è già impostato.
+- **Primi** (10 piatti di pasta) e **Pizze** (10 pizze), con foto e opzioni (tipo di pasta o impasto, aggiungi, togli).
+  I primi vanno in **Cucina**, le pizze in **Pizzeria**.
 - **Bevande**: 18 bevande con foto (tè e tisane, chai, cioccolata calda, spremuta, smoothie, limonata, tè freddo,
   aranciata, acqua, spritz, gin tonic, cocktail, birra, vino) con le loro opzioni (limone, miele, ghiaccio, latte…).
   Vanno al **Bar**; le bevande alcoliche hanno IVA al 22%.
@@ -49,13 +51,14 @@ Nella schermata di apertura:
   in vendita, vendute), la foto della parete di oggi e il pulsante “Mi interessa” (la richiesta arriva allo staff).
   Si apre anche con `index.html#galleria`. Le 8 immagini in `images/galleria/` sono **immagini a scopo didattico, diritti dei rispettivi autori** (fonte: Pinterest): servono solo a mostrare come funziona la galleria in questo progetto d'esame. Titoli, misure e prezzi sono inventati. Le foto delle opere vere si caricano da *Impostazioni → Galleria* oppure si mettono in `images/galleria/`; con l'interruttore “Nota immagini di esempio” la nota sparisce. Il titolare cambia foto, titoli, prezzi, toglie la nota e carica
   la foto della parete da *Impostazioni → Galleria*.
-- **Area lavoro** (tazza di espresso): scegli chi sei (cameriere, cassa, cucina, titolare) e inserisci il PIN.
+- **Area lavoro** (tazza di espresso): scegli chi sei (cameriere, cassa, cucina, pizzeria, titolare) e inserisci il PIN.
 
 | Sezione | PIN di prova | Cosa vede |
 |---|---|---|
 | Cameriere (Marco, Sara, Luca) | 1111, 1212, 1313 | Tavoli, ordini, prenotazioni |
 | Cassa (Giulia) | 2222 | Solo **Cassa** e **Pagamenti**: conti dei singoli tavoli, conto in autonomia, sconti, incassi. In *Pagamenti* vede i conti **da pagare** e i **pagati** di oggi; può ristampare o **annullare uno scontrino** con il motivo: l'RT emette un *documento di annullo* (o di *reso* se non è di oggi) con il numero e la data dello scontrino originale. Prima di inviare un importo al terminale vede l'**anteprima dello scontrino** con il logo e può scegliere **Non stampare** (scontrino solo digitale, trasmesso comunque). Non vede Tavoli, Comande, Prenotazioni, Report e Impostazioni |
-| Cucina | 3333 | Solo le comande della cucina (i dolci) |
+| Cucina | 3333 | Solo le comande della cucina (primi e dolci) |
+| Pizzeria | 4444 | Solo le comande della pizzeria (le pizze) |
 | Titolare (Antonio) | 0000 | Tutto |
 
 Cliente di prova: `cliente@demo.it`, password `demo123`.
@@ -64,7 +67,9 @@ Cliente di prova: `cliente@demo.it`, password `demo123`.
 
 | Categoria | Postazione |
 |---|---|
-| Caffè | Bar |
+| Caffè, Bevande | Bar |
+| Primi | Cucina |
+| Pizze | Pizzeria |
 | Dolci | Cucina |
 
 Si cambia in `menu-dati.js` (campo `station` in `CATS`).
@@ -74,7 +79,7 @@ Si cambia in `menu-dati.js` (campo `station` in `CATS`).
 1. Apri la cartella in VS Code e installa l'estensione **Live Server**.
 2. Tasto destro su `index.html` (web) o `mobile.html` (telefono) → **Open with Live Server**.
 3. Per vedere tutto il flusso apri due schede: `index.html#cliente` (cliente) e `index.html`
-   con la cucina (3333) o la cassa (2222). Quando il cliente invia l'ordine, la comanda
+   con la cucina (3333), la pizzeria (4444) o la cassa (2222). Quando il cliente invia l'ordine, la comanda
    compare subito nell'altra scheda; quando la cucina segna "Tutto pronto", il cliente lo vede.
 
 ## Dati e limiti

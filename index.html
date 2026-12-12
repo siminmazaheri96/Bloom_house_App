@@ -1084,9 +1084,9 @@ const thumb = (pid, cls, noPhoto) => { const ph = noPhoto ? null : photoOf(pid),
 const shiftName = h => h < 11 ? 'colazione' : h < 15 ? 'pranzo' : h < 18 ? 'pomeriggio' : 'aperitivo';
 const COURSES = ['Subito','1ª uscita','2ª uscita','Dolce'];
 const QUICK_NOTES = ['Da portare via','Bollente','Poco zucchero','Latte a parte','Per bambino','Allergia: chiedere in cucina','Portare subito'];
-const STATIONS = {bar:'Bar', cucina:'Cucina'};
+const STATIONS = {bar:'Bar', cucina:'Cucina', pizzeria:'Pizzeria'};
 const METHODS = {contanti:'Contanti', carta:'Carta', satispay:'Satispay', buoni:'Buoni pasto'};
-const ROLE = {cameriere:'Cameriere', cassa:'Cassa', cucina:'Cucina', titolare:'Titolare'};
+const ROLE = {cameriere:'Cameriere', cassa:'Cassa', cucina:'Cucina', pizzeria:'Pizzeria', titolare:'Titolare'};
 
 /* ---------- seed ---------- */
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1157,7 +1157,7 @@ function seed(){
   log.sort((a, b) => b.at - a.at);
   return {
     v:5, user:null, view:'tavoli', online:true, queue:0, receiptNo:payments.length + 1,
-    staff:[{name:'Marco', role:'cameriere', pin:'1111', active:true},{name:'Sara', role:'cameriere', pin:'1212', active:true},{name:'Luca', role:'cameriere', pin:'1313', active:true},{name:'Giulia', role:'cassa', pin:'2222', active:true},{name:'Cucina', role:'cucina', pin:'3333', active:true},{name:'Antonio', role:'titolare', pin:'0000', active:true}],
+    staff:[{name:'Marco', role:'cameriere', pin:'1111', active:true},{name:'Sara', role:'cameriere', pin:'1212', active:true},{name:'Luca', role:'cameriere', pin:'1313', active:true},{name:'Giulia', role:'cassa', pin:'2222', active:true},{name:'Cucina', role:'cucina', pin:'3333', active:true},{name:'Antonio', role:'titolare', pin:'0000', active:true},{name:'Pizzeria', role:'pizzeria', pin:'4444', active:true}],
     settings:{waiterCash:true, waiterCard:true, waiterDiscount:false, waiterCancel:false, waiterOwnSales:true, cancelReason:true, coperto:2, copertoOn:false, service:0, discountLimit:10, tips:false,
       methods:{contanti:true, carta:true, satispay:true, buoni:true}, printCourses:true, printLogo:true, copies:1, autoPreconto:false, resMaxCovers:80, resDuration:120, onlineBooking:false, smsReminder:true},
     venue:{name:'Bloom House', tagline:'Coffee. Art. Community.', loginPhoto:'images/site/sala.jpg', piva:'IT01234567890', address:'Via dei Fiori 8, Milano', phone:'02 555 1234', lunch:'7:30–15:00', dinner:'15:00–21:00', closedDay:'Nessuno'}, photos:{},
@@ -1171,7 +1171,7 @@ function seed(){
       {id:uid(), date:today, time:'21:15', name:'Esposito', phone:'320 987 6543', people:2, table:'t22', note:''},
       {id:uid(), date:tomorrow, time:'20:00', name:'Ferrari', phone:'339 222 3344', people:6, table:'t7', note:'Una celiaca'}
     ],
-    printers:[{name:'Bar', ip:'192.168.1.51', station:'bar'},{name:'Cucina', ip:'192.168.1.52', station:'cucina'},{name:'Cucina dolci', ip:'192.168.1.53', station:'cucina'},{name:'Cassa (preconti)', ip:'192.168.1.50', station:'cassa'}],
+    printers:[{name:'Bar', ip:'192.168.1.51', station:'bar'},{name:'Cucina', ip:'192.168.1.52', station:'cucina'},{name:'Cucina dolci', ip:'192.168.1.53', station:'cucina'},{name:'Pizzeria', ip:'192.168.1.54', station:'pizzeria'},{name:'Cassa (preconti)', ip:'192.168.1.50', station:'cassa'}],
     room:'Sala', cat:'caffe', q:'', table:null, ticketOpen:false,
     kdsStation:'tutte', cassaTable:null, splitMode:'intero', romana:2, romanaPaid:0, sel:{},
     calMonth:null, calDay:today, range:'sette', repTab:'panoramica', setTab:'mappa', logType:'tutti', tview:'griglia', tfilter:'tutti', mapRoom:'Sala', mapSel:null, courseSel:'auto'
@@ -1187,13 +1187,16 @@ S.settings.fontPair = S.settings.fontPair || 'elegante'; S.settings.prodStyle = 
 S.decor = S.decor || []; S.rooms = S.rooms || [...new Set(S.tables.map(t => t.room))];
 S.prices = S.prices || {}; S.vatOv = S.vatOv || {}; S.menuExtra = S.menuExtra || []; S.log = S.log || [];
 S.menuExtra.forEach(p => PRODUCTS.push(p));
+/* pizzeria added later: saved data gets its user and printer */
+if (!S.staff.some(x => x.role === 'pizzeria')) S.staff.push({name:'Pizzeria', role:'pizzeria', pin:'4444', active:true});
+if (S.printers && !S.printers.some(x => x.station === 'pizzeria')) S.printers.push({name:'Pizzeria', ip:'192.168.1.54', station:'pizzeria'});
 PRODUCTS.forEach(p => { if (S.available[p.id] === false) p.available = false; if (S.prices[p.id]) p.price = S.prices[p.id]; if (S.vatOv[p.id]) p.vat = S.vatOv[p.id]; });
 function save(){ try { localStorage.setItem('tc-demo-v5', JSON.stringify(S)); return true; } catch (e) { return false; } }
 function changed(){ if (!S.online) S.queue++; }
 const role = () => S.user && S.user.role;
 const can = {
   /* Cassa sees only what is about money: the till and the report (Simin's choice; Titolare still sees everything) */
-  view: v => ({tavoli:['cameriere','titolare'], cucina:['cucina','titolare'], cassa:['cassa','titolare'], pagamenti:['cassa','titolare'], calendario:['cameriere','titolare'], report:['titolare'], impostazioni:['titolare']}[v] || []).includes(role()),
+  view: v => ({tavoli:['cameriere','titolare'], cucina:['cucina','pizzeria','titolare'], cassa:['cassa','titolare'], pagamenti:['cassa','titolare'], calendario:['cameriere','titolare'], report:['titolare'], impostazioni:['titolare']}[v] || []).includes(role()),
 };
 function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3600); }
 
@@ -1296,7 +1299,7 @@ function render(){
   const nav = VIEWS.filter(([v]) => can.view(v));
   const active = S.view === 'ordine' ? 'tavoli' : S.view;
   const now = new Date(), dateTxt = now.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
-  const subs = {cucina:'Comande del bar e della cucina, dalla più vecchia', cassa:'Conti aperti, pagamenti e stampe', calendario:dateTxt, report:'Come sta andando il locale', pagamenti:'Pagati e da pagare, scontrini e annulli', impostazioni:S.venue.name};
+  const subs = {cucina:'Comande del bar, della cucina e della pizzeria, dalla più vecchia', cassa:'Conti aperti, pagamenti e stampe', calendario:dateTxt, report:'Come sta andando il locale', pagamenti:'Pagati e da pagare, scontrini e annulli', impostazioni:S.venue.name};
   let body;
   if (S.view === 'ordine') body = vOrdine();
   else if (S.view === 'tavoli') body = vTavoli();
@@ -1314,6 +1317,8 @@ function render(){
 }
 /* ---------- v7: opening screen, music, category drawings, fonts ---------- */
 const CAT_ICON = {
+  pizze:'<path d="M24 44L7 12a32 32 0 0 1 34 0z"/><path d="M10.5 18.5a26 26 0 0 1 27 0"/><circle cx="20" cy="24" r="2.6"/><circle cx="28" cy="28" r="2.6"/><circle cx="23" cy="34" r="2.2"/><path d="M17 30l1.5 1.5M29 21l1.5-1"/>',
+  primi:'<path d="M6 26h36a18 13 0 0 1-36 0z"/><path d="M14 26c0-6 4-9 7-6s0 6 4 6M22 26c1-7 6-9 8-5s-1 5 3 5"/><path d="M33 6l-6 18M39 8l-9 17"/><path d="M14 39h20"/>',
   studio:'<path d="M10 22h22v6a11 11 0 0 1-11 11h0a11 11 0 0 1-11-11z"/><path d="M32 24h3a4 4 0 0 1 0 8h-3"/><path d="M7 43h30"/><path d="M38 6l1.5 4 4 1.5-4 1.5L38 17l-1.5-4-4-1.5 4-1.5zM22 8v6M19 11h6"/>',
   caffe:'<path d="M10 20h22v8a11 11 0 0 1-11 11h0a11 11 0 0 1-11-11z"/><path d="M32 23h3a5 5 0 0 1 0 10h-4"/><path d="M7 43h30"/><path d="M17 7c-2 3 2 5 0 8M23 7c-2 3 2 5 0 8"/>',
   te:'<path d="M12 22h22l-2 14a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z"/><path d="M34 25c5 0 7 2 7 6"/><path d="M12 26c-4 0-6-3-6-6"/><path d="M18 22c0-4 2-6 5-6s5 2 5 6"/><circle cx="23" cy="13" r="2"/>',
@@ -1329,6 +1334,7 @@ const ROLE_ICON = {
   cameriere:'<path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 9V7M10 7h4"/><path d="M3 20h18"/>',
   cassa:'<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M6 10V5h9v5M8 14h2M14 14h2M8 17h8"/>',
   cucina:'<path d="M6 14h12v6H6z"/><path d="M7 14a4 4 0 0 1 1-8 4 4 0 0 1 8 0 4 4 0 0 1 1 8"/>',
+  pizzeria:'<path d="M12 21L3.5 6.5a14 14 0 0 1 17 0z"/><path d="M5.6 9.6a11 11 0 0 1 12.8 0"/><circle cx="10" cy="12" r="1.2"/><circle cx="14" cy="13.5" r="1.2"/><circle cx="12" cy="17" r="1"/>',
   titolare:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/>'
 };
 const ricon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ROLE_ICON[k]}</g></svg>`;
@@ -1424,7 +1430,7 @@ function renderLogin(){
   document.documentElement.dataset.font = S.settings.fontPair || 'elegante';
   const rl = renderLogin.role, pin = renderLogin.pin || '', now = new Date(), bg = S.venue.loginPhoto;
   const staffStep = renderLogin.step === 'staff';
-  const roles = [['cameriere','Cameriere'],['cassa','Cassa'],['cucina','Cucina'],['titolare','Titolare']];
+  const roles = [['cameriere','Cameriere'],['cassa','Cassa'],['cucina','Cucina'],['pizzeria','Pizzeria'],['titolare','Titolare']];
   const menuPhoto = (PRODUCTS.find(p => p.cat === 'caffe') || {}).photo, dolciPhoto = (PRODUCTS.find(p => p.cat === 'dolci') || {}).photo;
   /* first screen: two choices, Menu (customers) and Area lavoro (staff) */
   const home = `<div class="cups three">
@@ -1442,7 +1448,7 @@ function renderLogin(){
         <div class="pin-dots" id="pd">${[0,1,2,3].map(i => `<i class="${i < pin.length ? 'f' : ''}"></i>`).join('')}</div><div class="pin-err" role="alert">${esc(renderLogin.err || '')}</div>
         <div class="pin-pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-a="login-key" data-k="${n}">${n}</button>`).join('')}<span></span><button data-a="login-key" data-k="0">0</button><button data-a="login-key" data-k="c" aria-label="Cancella">⌫</button></div></div>`
         : '<p class="gate-pick">Scegli il tuo ruolo per continuare.</p>'}
-      <p class="gate-hint">PIN di prova: camerieri 1111, 1212, 1313, cassa 2222, cucina 3333, titolare 0000</p>`;
+      <p class="gate-hint">PIN di prova: camerieri 1111, 1212, 1313, cassa 2222, cucina 3333, pizzeria 4444, titolare 0000</p>`;
   const head = `${logo('emblem gate-logo')}<div class="gate-time">${hhmm(now)}</div><p class="gate-date">${now.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'})}</p>`;
   /* the opening screen is a café table seen from above: each cup is a door */
   $('#app').innerHTML = `<div class="gate table-top">
@@ -1585,7 +1591,7 @@ function vCucina(){
   const tickets = [];
   Object.entries(S.orders).forEach(([tid, o]) => {
     const t = tableById(tid);
-    const stnSel = role() === 'cucina' ? 'cucina' : S.kdsStation; /* the kitchen only sees its own comande */
+    const stnSel = role() === 'cucina' ? 'cucina' : role() === 'pizzeria' ? 'pizzeria' : S.kdsStation; /* the kitchen and the pizzeria only see their own comande */
     Object.keys(STATIONS).forEach(stn => {
       if (stnSel !== 'tutte' && stnSel !== stn) return;
       const items = o.items.filter(i => i.station === stn && (i.status === 'sent' || i.status === 'ready'));
@@ -1593,7 +1599,7 @@ function vCucina(){
     });
   });
   tickets.sort((a, b) => a.at - b.at);
-  return `<div class="row" style="margin-bottom:16px; justify-content:space-between"><div class="seg">${[['tutte','Tutte'], ...Object.entries(STATIONS)].map(([k, l]) => `<button class="${S.kdsStation === k ? 'on' : ''}" data-a="kds" data-s="${k}">${l}</button>`).join('')}</div>
+  return `<div class="row" style="margin-bottom:16px; justify-content:space-between"><div class="seg" ${['cucina','pizzeria'].includes(role()) ? 'style="display:none"' : ''}>${[['tutte','Tutte'], ...Object.entries(STATIONS)].map(([k, l]) => `<button class="${S.kdsStation === k ? 'on' : ''}" data-a="kds" data-s="${k}">${l}</button>`).join('')}</div>
     <span class="muted" style="font-weight:600">${tickets.length} comande aperte</span></div>
     ${tickets.length ? `<div class="kds">${tickets.map(k => { const m = mins(k.at);
       return `<article class="kt"><div class="kt-h"><b>Tavolo ${esc(k.t.num)}</b><span class="${m >= 20 ? 'late' : 'muted'}">${STATIONS[k.stn]}, ${m}′</span></div>
@@ -1763,7 +1769,7 @@ function repSales(st){
       <p class="hint">Calcolata sui prodotti venduti, coperto escluso. Per i dati fiscali ufficiali fa fede l’RT.</p></section></div>`;
 }
 function repStaff(st, pv, ps, R, logs){
-  const names = S.staff.filter(s => s.role !== 'cucina').map(s => s.name);
+  const names = S.staff.filter(s => s.role !== 'cucina' && s.role !== 'pizzeria').map(s => s.name);
   Object.keys(st.byW).forEach(n => { if (!names.includes(n)) names.push(n); });
   const rows = names.map(name => { const w = st.byW[name] || {tot:0, cnt:0, cov:0, disc:0}, a = logs.filter(l => l.type === 'annullo' && l.who === name);
     return {name, tot:w.tot, cnt:w.cnt, cov:w.cov, disc:w.disc, ann:a.length, annAmt:a.reduce((s, l) => s + l.amount, 0)}; }).sort((a, b) => b.tot - a.tot);
@@ -2126,7 +2132,7 @@ const A = {
   'login-key': d => { if (!renderLogin.role) return; let p = renderLogin.pin || ''; renderLogin.err = '';
     p = d.k === 'c' ? p.slice(0, -1) : (p + d.k).slice(0, 4); renderLogin.pin = p;
     if (p.length === 4) { const who = S.staff.find(x => x.active !== false && x.role === renderLogin.role && x.pin === p);
-      if (who) { S.user = {name:who.name, role:who.role}; renderLogin.role = null; renderLogin.pin = ''; S.view = who.role === 'cucina' ? 'cucina' : who.role === 'cassa' ? 'cassa' : 'tavoli';
+      if (who) { S.user = {name:who.name, role:who.role}; renderLogin.role = null; renderLogin.pin = ''; S.view = (who.role === 'cucina' || who.role === 'pizzeria') ? 'cucina' : who.role === 'cassa' ? 'cassa' : 'tavoli';
         if (S.settings.music !== 'sempre') Music.stop(); render(); toast(`Buon turno, ${who.name}`); return; }
       renderLogin.err = `PIN non valido per ${ROLE[renderLogin.role].toLowerCase()}`; renderLogin.pin = ''; renderLogin(); $('#pd').classList.add('shake'); return; }
     renderLogin(); },
@@ -2554,7 +2560,7 @@ function guestMenu(){
   const inCart = pid => G.cart.filter(l => l.pid === pid).reduce((s, l) => s + l.qty, 0);
   return `<div class="g-cats" role="tablist" aria-label="Categorie">${CATS.filter(x => !x.hidden).map(x => `<button role="tab" class="g-cat ${x.custom ? 'g-cat-st' : ''} ${x.id === c.id ? 'on' : ''}" data-a="g-cat" data-c="${x.id}" aria-selected="${x.id === c.id}"><span class="g-cat-ph st-ph">${catIcon({caffe:'caffe', bevande:'freddi', dolci:'pasticceria', studio:'studio'}[x.id] || x.id)}</span><span>${esc(x.name)}</span></button>`).join('')}</div>
     ${c.custom ? guestStudio() : `
-    <section class="g-sec"><h2>${esc(c.name)}</h2><p class="g-sub">${prods.length} proposte, preparate ${{cucina:'in cucina', bar:'al bar'}[c.station] || ''}</p>
+    <section class="g-sec"><h2>${esc(c.name)}</h2><p class="g-sub">${prods.length} proposte, preparate ${{cucina:'in cucina', pizzeria:'nel forno della pizzeria', bar:'al bar'}[c.station] || ''}</p>
       <div class="g-grid">${prods.map(p => { const n = inCart(p.id);
         return `<button class="g-item ${p.available ? '' : 'off'}" data-a="g-open" data-p="${p.id}" ${p.available ? '' : 'disabled'} aria-label="${esc(p.name)}, ${eur(p.price)}${p.available ? '' : ', esaurito'}">
           ${photo(p.id, 'g-ph')}${n ? `<em class="g-in">${n} nel carrello</em>` : ''}
