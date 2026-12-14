@@ -1,5 +1,5 @@
 /* Bloom House: lets the app open even without internet (pages from the network first, pictures from the cache first) */
-const CACHE = 'bloom-house-v2';
+const CACHE = 'bloom-house-v3';
 const CORE = ['index.html', 'mobile.html', 'sito.html', 'menu-dati.js', 'sito.js', 'sito.css', 'manifest.webmanifest',
   'images/app/icon-192.png', 'images/app/icon-512.png', 'images/app/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
