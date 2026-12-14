@@ -853,6 +853,13 @@ html.g-on body{height:auto; min-height:100%}
 .table-home:has(.cups.three){max-width:1240px}
 @media (max-width:820px){ .cups.three{flex-wrap:wrap} }
 @media (max-width:600px){ .cups.three .cup:not(.art-tile){width:min(58vw,228px)} .cups.three .art-tile{width:min(48vw,190px)} }
+/* first page: Menu and Area lavoro cups side by side, Galleria underneath (Simin, 14/12) */
+.cups.three{display:grid; grid-template-columns:auto auto; grid-template-areas:"menu work" "art art"; justify-content:center; justify-items:center; align-items:center; column-gap:clamp(24px,7vw,110px); row-gap:clamp(8px,2.5vh,28px)}
+.cups.three .cup-menu{grid-area:menu} .cups.three .cup-work{grid-area:work} .cups.three .art-tile{grid-area:art}
+.cups.three .cup:not(.art-tile){width:clamp(170px,min(22vw,26vh),270px); margin-bottom:0; container-type:inline-size}
+.cups.three .cup:not(.art-tile) .cup-label b{font-size:clamp(15px,10.5cqw,30px)!important; white-space:nowrap} .cups.three .cup:not(.art-tile) .cup-label small{font-size:clamp(7.5px,4cqw,11px)!important}
+.cups.three .art-tile{width:clamp(120px,min(14vw,17vh),210px); margin-top:clamp(12px,2.6vh,34px); margin-bottom:0}
+@media (max-width:600px){ .cups.three{column-gap:10px; row-gap:8px} .cups.three .cup:not(.art-tile){width:min(44vw,180px)} .cups.three .art-tile{width:min(44vw,170px); margin-top:34px} }
 
 /* ---------- Galleria page ---------- */
 .gl-hero{padding:18px 0 6px}
